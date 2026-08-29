@@ -1,0 +1,10 @@
+node_modules
+.git
+.railway
+tests
+docker-compose.yml
+README.md
+CONTEXT.md
+LICENSE
+package.json
+bun.lock

@@ -1,0 +1,11 @@
+{
+  "name": "pterodactyl-panel-mariadb",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "sh tests/start-panel.test.sh"
+  },
+  "dependencies": {
+    "railway": "^3.11.0"
+  }
+}
