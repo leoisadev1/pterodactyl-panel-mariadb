@@ -11,7 +11,10 @@ cat > "$tmp/bin/php" << 'EOF'
 #!/bin/sh
 echo "$@" >> "$(dirname "$0")/../php.args"
 if echo "$@" | grep -q 'User::count'; then
-  cat "$(dirname "$0")/../user.count"
+  # Real tinker prints the marker only when the class resolves.
+  echo "$@" | grep -q 'Pterodactyl\\Models\\User::count' || { echo 'Class "App\Models\User" not found.'; exit 1; }
+  count=$(cat "$(dirname "$0")/../user.count")
+  [ -z "$count" ] || printf 'Psy Shell v0.12\nusers=%s\n' "$count"
   exit 0
 fi
 if echo "$@" | grep -q 'p:user:make'; then
@@ -71,10 +74,14 @@ assert "starts supervisord" test -f "$tmp/supervisord.ran"
 run 3 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=secret-pass
 assert "skips admin when users exist" sh -c '! grep -q p:user:make "$1"' _ "$tmp/php.args"
 
+run '' ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=secret-pass
+assert "skips admin when the user count is unknown" sh -c '! grep -q p:user:make "$1"' _ "$tmp/php.args"
+assert "still starts supervisord when the count is unknown" test -f "$tmp/supervisord.ran"
+
 run 0
 assert "skips admin when credentials missing" sh -c '! grep -q p:user:make "$1"' _ "$tmp/php.args"
 
-assert "pins Panel v1.15.1" grep -q 'ghcr.io/pterodactyl/panel:v1.15.1' "$root/Dockerfile"
+assert "pins Panel v1.15.3 by digest" grep -Eq '^FROM ghcr.io/pterodactyl/panel:v1.15.3@sha256:[0-9a-f]{64}$' "$root/Dockerfile"
 assert "does not use :latest" sh -c '! grep -q "^FROM.*:latest" "$1"' _ "$root/Dockerfile"
 assert "bakes RECAPTCHA_ENABLED=false" grep -q 'RECAPTCHA_ENABLED=false' "$root/Dockerfile"
 assert "bakes DB_DATABASE=panel" grep -q 'DB_DATABASE=panel' "$root/Dockerfile"

@@ -10,8 +10,13 @@ create_first_admin() {
     return 0
   fi
 
-  users=$(php artisan tinker --execute="echo \\App\\Models\\User::count();" 2>/dev/null | tr -dc '0-9')
-  users=${users:-0}
+  users=$(php artisan tinker --execute="echo 'users=' . \\Pterodactyl\\Models\\User::count();" 2>/dev/null | grep -o 'users=[0-9][0-9]*' | tail -n 1)
+  users=${users#users=}
+
+  if [ -z "$users" ]; then
+    echo "Could not count Panel users. No first admin will be created." >&2
+    return 0
+  fi
 
   if [ "$users" != "0" ]; then
     echo "Users already exist ($users). Leaving the account list alone."

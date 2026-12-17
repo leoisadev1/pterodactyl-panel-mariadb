@@ -1,5 +1,6 @@
-# Pin the Panel. :latest made two deploys a month apart different apps.
-FROM ghcr.io/pterodactyl/panel:v1.15.1
+# Pin the Panel by tag and digest. :latest made two deploys a month apart
+# different apps. v1.15.3 includes the v1.15.2 php2shell fixes.
+FROM ghcr.io/pterodactyl/panel:v1.15.3@sha256:c097d0989a21a1b453950b1544c670405976069fb6ecdbd45fddf8a2af4aaa9e
 
 # Constants belong in the image. Railway templateGenerate drops literal
 # service variables, which is why the marketplace copy had a 0% health score.

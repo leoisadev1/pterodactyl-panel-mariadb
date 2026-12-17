@@ -6,7 +6,7 @@ This is the Panel only. It does not run Wings or game servers.
 
 ## About Hosting Pterodactyl Panel + MariaDB
 
-- `panel`: public Pterodactyl Panel, pinned to `v1.15.1`
+- `panel`: public [Pterodactyl Panel](https://github.com/pterodactyl/panel), pinned to `v1.15.3` by digest
 - `MariaDB`: private MariaDB 11.8 with a volume at `/var/lib/mysql`
 - `Redis`: private cache, session, and queue store
 - Panel volume at `/app/var` so `APP_KEY` survives redeploys
